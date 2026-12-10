@@ -94,7 +94,8 @@ QString appendToPrisonersList(QStringList &prisonersList, const QString &records
             }
 
             letterAddressString = letterAddress.toString();
-            if (letterAddressString.isEmpty() || letterAddressString == "Неизвестно") {
+            if (letterAddressString.isEmpty() || letterAddressString == "Неизвестно"
+                    || letterAddressString == "неизвестно") {
                 continue;
             }
         }

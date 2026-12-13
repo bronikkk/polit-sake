@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get -y install bash libxml2-utils
+          sudo apt-get -y install bash libxml2-utils python3 python3-requests
 
       - name: Check for tabs
         run: |
@@ -29,6 +29,10 @@ jobs:
             exit 1
           fi
         shell: bash
+
+      - name: Validate Airtable
+        run: |
+          python3 airtable_hash.py | grep b4ae12f56a95a4dd86e931dca98fe81a4401f43a8fdc311f5f4166283ee9aa38
 
       - name: Validate XML
         run: |

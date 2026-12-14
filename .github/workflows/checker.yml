@@ -32,7 +32,7 @@ jobs:
 
       - name: Validate Airtable
         run: |
-          python3 airtable_hash.py | grep b4ae12f56a95a4dd86e931dca98fe81a4401f43a8fdc311f5f4166283ee9aa38
+          python3 airtable_hash.py | grep 2cf262d5014b45cc8138e4a3b69fe75dccbd0a3f669996b574edd2b9ad95b8e0
 
       - name: Validate XML
         run: |

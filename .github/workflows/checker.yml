@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get -y install bash gawk libxml2-utils python3 python3-requests
+          sudo apt-get -y install gawk libxml2-utils python3 python3-requests
 
       - name: Check for tabs
         run: |
@@ -28,7 +28,6 @@ jobs:
             echo "Error: Tabs found in penitentiary.xml"
             exit 1
           fi
-        shell: bash
 
       - name: Validate Airtable
         run: |

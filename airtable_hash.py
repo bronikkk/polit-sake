@@ -92,14 +92,14 @@ def calculate_hash(records):
 def main():
     url, token = read_config()
 
-    print(f"Reading Airtable configuration from politsake.h")
-    print("Fetching Airtable records...")
+    print("Reading Airtable configuration from politsake.h", file=sys.stderr)
+    print("Fetching Airtable records...", file=sys.stderr)
 
     records = fetch_all_records(url, token)
     digest = calculate_hash(records)
 
-    print(f"Records: {len(records)}")
-    print(f"SHA-256: {digest}")
+    print(f"Records: {len(records)}", file=sys.stderr)
+    print(f"{digest}")
 
 
 if __name__ == "__main__":

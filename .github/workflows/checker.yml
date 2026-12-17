@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get -y install bash libxml2-utils python3 python3-requests
+          sudo apt-get -y install bash gawk libxml2-utils python3 python3-requests
 
       - name: Check for tabs
         run: |
@@ -32,7 +32,7 @@ jobs:
 
       - name: Validate Airtable
         run: |
-          python3 airtable_hash.py | grep 2cf262d5014b45cc8138e4a3b69fe75dccbd0a3f669996b574edd2b9ad95b8e0
+          test "$(head -1 checksums.txt | awk '{print $2}')" == "$(python3 airtable_hash.py 2>/dev/null)"
 
       - name: Validate XML
         run: |

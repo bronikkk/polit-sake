@@ -5,7 +5,6 @@ import hashlib
 import json
 import re
 import sys
-import time
 from pathlib import Path
 
 import requests
@@ -57,9 +56,9 @@ def fetch_all_records(url, token):
             timeout=30,
         )
 
-        if response.status_code == 429:
-            time.sleep(30)
-            continue
+        #TODO: Add typing annotations
+        if response.status_code != 200:
+            return None
 
         response.raise_for_status()
 

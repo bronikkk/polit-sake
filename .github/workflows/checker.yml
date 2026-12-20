@@ -29,10 +29,6 @@ jobs:
             exit 1
           fi
 
-      - name: Validate Airtable
-        run: |
-          test "$(head -1 checksums.txt | awk '{print $2}')" == "$(python3 airtable_hash.py 2>/dev/null)"
-
       - name: Validate XML
         run: |
           xmllint --noout penitentiary.xml

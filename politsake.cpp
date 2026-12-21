@@ -28,7 +28,7 @@ PolitSake::PolitSake()
 
     lineEditURL = new QLineEdit{personsTab};
     lineEditURL->setText(prisonersListURL);
-    lineEditURL->setGeometry(10, 10, 350, 22);
+    lineEditURL->setGeometry(10, 10, 415, 22);
 
     pushButtonWriteLetter = new QPushButton{personsTab};
     pushButtonWriteLetter->setIcon(QIcon(":/pics/couvert.bmp"));
@@ -41,8 +41,12 @@ PolitSake::PolitSake()
 
     lcdNumberLettersCount = new QLCDNumber{personsTab};
     lcdNumberLettersCount->display(0);
-    lcdNumberLettersCount->setDigitCount(5);
-    lcdNumberLettersCount->setGeometry(80, 35, 80, 32);
+    lcdNumberLettersCount->setDigitCount(1 + 1 + 1);
+    lcdNumberLettersCount->setGeometry(80, 35, 60, 32);
+
+    pushButtonCopy = new QPushButton{personsTab};
+    pushButtonCopy->setIcon(QIcon::fromTheme("edit-copy"));
+    pushButtonCopy->setGeometry(145, 40, 22, 22);
 
     pushButtonBrowse = new QPushButton{personsTab};
     pushButtonBrowse->setText(tr("Browse"));
@@ -52,20 +56,28 @@ PolitSake::PolitSake()
     pushButtonSearch->setText(tr("Search"));
     pushButtonSearch->setGeometry(235, 40, 60, 22);
 
-    pushButtonCopy = new QPushButton{personsTab};
-    pushButtonCopy->setText(tr("Copy"));
-    pushButtonCopy->setGeometry(300, 40, 60, 22);
+    lineEditFilter = new QLineEdit{personsTab};
+    // To be enabled as soon as prisonersListView has been enabled
+    lineEditFilter->setEnabled(false);
+    lineEditFilter->setGeometry(300, 40, 125, 22);
+    lineEditFilter->setPlaceholderText(tr("Filter by name"));
+    lineEditFilter->setClearButtonEnabled(true);
 
     prisonersListView = new QListView{personsTab};
+    // To be enabled as soon as prisonersListModel has been populated
     prisonersListView->setEnabled(false);
-    prisonersListView->setGeometry(10, 75, 350, 635);
+    prisonersListView->setGeometry(10, 75, 415, 635);
 
     prisonersListModel = nullptr;
     QMetaObject::invokeMethod(this, &PolitSake::generatePrisonersListModel, Qt::QueuedConnection);
 
+    prisonersListProxyModel = new QSortFilterProxyModel{this};
+    prisonersListProxyModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    prisonersListProxyModel->setFilterKeyColumn(0);
+
 #ifdef QT_WEBENGINEWIDGETS_LIB
-    webEngineView = new QWebEngineView{this};
-    webEngineView->setGeometry(380, 75, 644, 640);
+    webEngineView = new QWebEngineView {this};
+    webEngineView->setGeometry(445, 75, 579, 640);
 
     webEngineView->load(MemoPZKConverter::getLoadingPage());
     webEngineView->show();
@@ -73,9 +85,10 @@ PolitSake::PolitSake()
 
     setTabOrder(lineEditURL, pushButtonWriteLetter);
     setTabOrder(pushButtonWriteLetter, prisonersListView);
-    setTabOrder(prisonersListView, pushButtonBrowse);
+    setTabOrder(prisonersListView, pushButtonCopy);
+    setTabOrder(pushButtonCopy, pushButtonBrowse);
     setTabOrder(pushButtonBrowse, pushButtonSearch);
-    setTabOrder(pushButtonSearch, pushButtonCopy);
+    setTabOrder(pushButtonSearch, lineEditFilter);
 
     addTab(personsTab, tr("&Persons"));
 
@@ -87,13 +100,17 @@ PolitSake::PolitSake()
 
     addTab(prisonsTab, tr("&Facilities"));
 
-    connect(pushButtonBrowse, SIGNAL(clicked()), this, SLOT(browsePrisoner()));
-
     connect(pushButtonCopy, SIGNAL(clicked()), this, SLOT(copyPrisonerInformation()));
+
+    connect(pushButtonBrowse, SIGNAL(clicked()), this, SLOT(browsePrisoner()));
 
     connect(pushButtonSearch, SIGNAL(clicked()), this, SLOT(searchPrisoner()));
 
     connect(pushButtonWriteLetter, SIGNAL(clicked()), this, SLOT(writeLetter()));
+
+    connect(lineEditFilter, &QLineEdit::textChanged, [=](const QString &s) {
+        prisonersListProxyModel->setFilterFixedString(s.trimmed());
+    });
 
     connect(penitentiaryDatabase->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)),
             this, SLOT(updateCurrentFacility(QModelIndex)));
@@ -237,8 +254,14 @@ void PolitSake::generatePrisonersListModel()
         return;
     }
 
-    connect(prisonersListView->model(), SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
+    prisonersListProxyModel->setSourceModel(prisonersListModel);
+    prisonersListView->setModel(prisonersListProxyModel);
+
+    connect(prisonersListModel, SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
             SLOT(updateLettersCount()));
     connect(prisonersListView->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)), this,
             SLOT(updateCurrentPrisoner(QModelIndex)));
+
+    prisonersListView->setEnabled(true);
+    lineEditFilter->setEnabled(true);
 }

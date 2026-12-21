@@ -214,8 +214,6 @@ PrisonersListModel::PrisonersListModel(QWidget *parent,
     totalItemsNumber = prisonersList.size();
 
     parent->unsetCursor();
-
-    listView->setEnabled(true);
 }
 
 int PrisonersListModel::getCheckedItemsNumber() const

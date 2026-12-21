@@ -8,6 +8,7 @@
 #include <QLineEdit>
 #include <QMap>
 #include <QPushButton>
+#include <QSortFilterProxyModel>
 #include <QStatusBar>
 #include <QTabWidget>
 
@@ -36,7 +37,7 @@ private:
 
     QLCDNumber *lcdNumberLettersCount;
     QLabel *labelFacilityAddress, *labelWriteLetter;
-    QLineEdit *lineEditURL;
+    QLineEdit *lineEditURL, *lineEditFilter;
     QPushButton *pushButtonBrowse, *pushButtonCopy, *pushButtonSearch, *pushButtonWriteLetter;
 
 #ifdef QT_WEBENGINEWIDGETS_LIB
@@ -54,6 +55,7 @@ private:
 
     PrisonersListModel *prisonersListModel;
     QListView *prisonersListView;
+    QSortFilterProxyModel *prisonersListProxyModel;
 
 private slots:
     void browsePrisoner();

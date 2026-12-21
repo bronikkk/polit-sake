@@ -2,7 +2,6 @@
 
 #include "memopzkconverter.h"
 
-#include <QClipboard>
 #include <QDesktopServices>
 #include <QGuiApplication>
 #include <QIcon>
@@ -28,7 +27,7 @@ PolitSake::PolitSake()
 
     lineEditURL = new QLineEdit{personsTab};
     lineEditURL->setText(prisonersListURL);
-    lineEditURL->setGeometry(10, 10, 350, 22);
+    lineEditURL->setGeometry(10, 10, 415, 22);
 
     pushButtonWriteLetter = new QPushButton{personsTab};
     pushButtonWriteLetter->setIcon(QIcon(":/pics/couvert.bmp"));
@@ -52,20 +51,26 @@ PolitSake::PolitSake()
     pushButtonSearch->setText(tr("Search"));
     pushButtonSearch->setGeometry(235, 40, 60, 22);
 
-    pushButtonCopy = new QPushButton{personsTab};
-    pushButtonCopy->setText(tr("Copy"));
-    pushButtonCopy->setGeometry(300, 40, 60, 22);
+    lineEditFilter = new QLineEdit{personsTab};
+    // To be enabled as soon as prisonersListView has been enabled
+    lineEditFilter->setEnabled(false);
+    lineEditFilter->setGeometry(300, 40, 125, 22);
+    lineEditFilter->setPlaceholderText(tr("Filter by name"));
 
     prisonersListView = new QListView{personsTab};
+    // To be enabled as soon as prisonersListModel has been populated
     prisonersListView->setEnabled(false);
-    prisonersListView->setGeometry(10, 75, 350, 635);
+    prisonersListView->setGeometry(10, 75, 415, 635);
 
     prisonersListModel = nullptr;
     QMetaObject::invokeMethod(this, &PolitSake::generatePrisonersListModel, Qt::QueuedConnection);
 
+    prisonersListProxyModel = new QSortFilterProxyModel{this};
+    prisonersListProxyModel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+
 #ifdef QT_WEBENGINEWIDGETS_LIB
     webEngineView = new QWebEngineView{this};
-    webEngineView->setGeometry(380, 75, 644, 640);
+    webEngineView->setGeometry(445, 75, 579, 640);
 
     webEngineView->load(MemoPZKConverter::getLoadingPage());
     webEngineView->show();
@@ -75,7 +80,7 @@ PolitSake::PolitSake()
     setTabOrder(pushButtonWriteLetter, prisonersListView);
     setTabOrder(prisonersListView, pushButtonBrowse);
     setTabOrder(pushButtonBrowse, pushButtonSearch);
-    setTabOrder(pushButtonSearch, pushButtonCopy);
+    setTabOrder(pushButtonSearch, lineEditFilter);
 
     addTab(personsTab, tr("&Persons"));
 
@@ -89,11 +94,11 @@ PolitSake::PolitSake()
 
     connect(pushButtonBrowse, SIGNAL(clicked()), this, SLOT(browsePrisoner()));
 
-    connect(pushButtonCopy, SIGNAL(clicked()), this, SLOT(copyPrisonerInformation()));
-
     connect(pushButtonSearch, SIGNAL(clicked()), this, SLOT(searchPrisoner()));
 
     connect(pushButtonWriteLetter, SIGNAL(clicked()), this, SLOT(writeLetter()));
+
+    connect(lineEditFilter, SIGNAL(textChanged(const QString &)), prisonersListProxyModel, SLOT(setFilterFixedString(const QString &)));
 
     connect(penitentiaryDatabase->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)),
             this, SLOT(updateCurrentFacility(QModelIndex)));
@@ -108,17 +113,6 @@ void PolitSake::browsePrisoner()
 
     QString currentPrisoner = currentPrisonerIndex.data().toString();
     QDesktopServices::openUrl(MemoPZKConverter::convertToURL(currentPrisoner));
-}
-
-void PolitSake::copyPrisonerInformation()
-{
-    if (!currentPrisonerIndex.isValid()) {
-        QMessageBox::information(this, tr("Information"), tr("Prisoner not clicked"));
-        return;
-    }
-
-    QString currentPrisoner = currentPrisonerIndex.data().toString();
-    QGuiApplication::clipboard()->setText(currentPrisoner);
 }
 
 void PolitSake::searchPrisoner()
@@ -237,8 +231,13 @@ void PolitSake::generatePrisonersListModel()
         return;
     }
 
-    connect(prisonersListView->model(), SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
+    prisonersListProxyModel->setSourceModel(prisonersListModel);
+    prisonersListView->setModel(prisonersListModel);
+
+    connect(prisonersListModel, SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
             SLOT(updateLettersCount()));
     connect(prisonersListView->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)), this,
             SLOT(updateCurrentPrisoner(QModelIndex)));
+
+    lineEditFilter->setEnabled(true);
 }

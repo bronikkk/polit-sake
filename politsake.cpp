@@ -232,7 +232,7 @@ void PolitSake::generatePrisonersListModel()
     }
 
     prisonersListProxyModel->setSourceModel(prisonersListModel);
-    prisonersListView->setModel(prisonersListModel);
+    prisonersListView->setModel(prisonersListProxyModel);
 
     connect(prisonersListModel, SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
             SLOT(updateLettersCount()));

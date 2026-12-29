@@ -100,20 +100,19 @@ PolitSake::PolitSake()
 
     addTab(prisonsTab, tr("&Facilities"));
 
-    connect(pushButtonCopy, SIGNAL(clicked()), this, SLOT(copyPrisonerInformation()));
+    connect(pushButtonCopy, &QPushButton::clicked, this, &PolitSake::copyPrisonerInformation);
 
-    connect(pushButtonBrowse, SIGNAL(clicked()), this, SLOT(browsePrisoner()));
+    connect(pushButtonBrowse, &QPushButton::clicked, this, &PolitSake::browsePrisoner);
 
-    connect(pushButtonSearch, SIGNAL(clicked()), this, SLOT(searchPrisoner()));
+    connect(pushButtonSearch, &QPushButton::clicked, this, &PolitSake::searchPrisoner);
 
-    connect(pushButtonWriteLetter, SIGNAL(clicked()), this, SLOT(writeLetter()));
+    connect(pushButtonWriteLetter, &QPushButton::clicked, this, &PolitSake::writeLetter);
 
     connect(lineEditFilter, &QLineEdit::textChanged, [=](const QString &s) {
         prisonersListProxyModel->setFilterFixedString(s.trimmed());
     });
 
-    connect(penitentiaryDatabase->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)),
-            this, SLOT(updateCurrentFacility(QModelIndex)));
+    connect(penitentiaryDatabase->selectionModel(), &QItemSelectionModel::currentChanged, this, &PolitSake::updateCurrentFacility);
 }
 
 void PolitSake::browsePrisoner()
@@ -257,10 +256,8 @@ void PolitSake::generatePrisonersListModel()
     prisonersListProxyModel->setSourceModel(prisonersListModel);
     prisonersListView->setModel(prisonersListProxyModel);
 
-    connect(prisonersListModel, SIGNAL(dataChanged(QModelIndex,QModelIndex)), this,
-            SLOT(updateLettersCount()));
-    connect(prisonersListView->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)), this,
-            SLOT(updateCurrentPrisoner(QModelIndex)));
+    connect(prisonersListModel, &QStringListModel::dataChanged, this, &PolitSake::updateLettersCount);
+    connect(prisonersListView->selectionModel(), &QItemSelectionModel::currentChanged, this, &PolitSake::updateCurrentPrisoner);
 
     prisonersListView->setEnabled(true);
     lineEditFilter->setEnabled(true);

@@ -109,10 +109,17 @@ PolitSake::PolitSake()
     connect(pushButtonWriteLetter, &QPushButton::clicked, this, &PolitSake::writeLetter);
 
     connect(lineEditFilter, &QLineEdit::textChanged, [=](const QString &s) {
+        prisonersListView->clearSelection();
+
+        // Apply the string filter
         prisonersListProxyModel->setFilterFixedString(s.trimmed());
+
+        // Invalidate currentPrisonerIndex
+        currentPrisonerIndex = QModelIndex{};
     });
 
-    connect(penitentiaryDatabase->selectionModel(), &QItemSelectionModel::currentChanged, this, &PolitSake::updateCurrentFacility);
+    connect(penitentiaryDatabase->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            &PolitSake::updateCurrentFacility);
 }
 
 void PolitSake::browsePrisoner()
@@ -257,7 +264,8 @@ void PolitSake::generatePrisonersListModel()
     prisonersListView->setModel(prisonersListProxyModel);
 
     connect(prisonersListModel, &QStringListModel::dataChanged, this, &PolitSake::updateLettersCount);
-    connect(prisonersListView->selectionModel(), &QItemSelectionModel::currentChanged, this, &PolitSake::updateCurrentPrisoner);
+    connect(prisonersListView->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            &PolitSake::updateCurrentPrisoner);
 
     prisonersListView->setEnabled(true);
     lineEditFilter->setEnabled(true);
